@@ -38,7 +38,7 @@ export default function BarChart({
   const money = (value: unknown) => format.compactMoney(Number(value))
 
   return (
-    <div aria-hidden dir="ltr" className="h-64">
+    <div aria-hidden dir="ltr" className="h-full">
       <ResponsiveContainer width="100%" height="100%">
         <RechartsBarChart
           accessibilityLayer={false}

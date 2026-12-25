@@ -1,7 +1,13 @@
-/** Grey blocks in the shape of the content, with one text for screen readers. */
+/**
+ * Grey blocks with one text for screen readers. As tall as the screen, so the footer
+ * does not jump when the content arrives.
+ */
 export function Skeleton({ label, rows }: { label: string; rows: number }) {
   return (
-    <div role="status" className="space-y-3 rounded-lg border border-line bg-surface p-5">
+    <div
+      role="status"
+      className="min-h-dvh space-y-3 rounded-lg border border-line bg-surface p-5"
+    >
       <span className="sr-only">{label}</span>
       {Array.from({ length: rows }, (_, index) => (
         <div

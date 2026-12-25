@@ -85,13 +85,11 @@ function LoadedRequest({ request }: { request: RequestDetailsFragment }) {
                   text.notSet
                 )}
               </Detail>
-              <div className="sm:col-span-2">
-                <Detail label={fields.reason}>
-                  <span dir="auto" className="block whitespace-pre-line">
-                    {request.reason || text.notSet}
-                  </span>
-                </Detail>
-              </div>
+              <Detail label={fields.reason} isWide>
+                <span dir="auto" className="block whitespace-pre-line">
+                  {request.reason || text.notSet}
+                </span>
+              </Detail>
             </dl>
           </Panel>
 
@@ -116,9 +114,17 @@ function Panel({ heading, children }: { heading: string; children: ReactNode }) 
   )
 }
 
-function Detail({ label, children }: { label: string; children: ReactNode }) {
+function Detail({
+  label,
+  isWide = false,
+  children,
+}: {
+  label: string
+  isWide?: boolean
+  children: ReactNode
+}) {
   return (
-    <div>
+    <div className={isWide ? 'sm:col-span-2' : undefined}>
       <dt className="text-ink-muted">{label}</dt>
       <dd className="mt-0.5 break-words">{children}</dd>
     </div>

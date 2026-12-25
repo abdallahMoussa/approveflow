@@ -59,6 +59,11 @@
 }
 
 @layer base {
+  /* Keeps the space of the scrollbar, so a page does not move when its data arrives. */
+  html {
+    scrollbar-gutter: stable;
+  }
+
   body {
     @apply bg-canvas font-sans text-ink antialiased;
   }

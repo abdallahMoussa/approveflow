@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["cypress", "cypress-axe"],
+    "incremental": false,
+    "plugins": []
+  },
+  "include": [".", "../cypress.config.ts"],
+  "exclude": []
+}
