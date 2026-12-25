@@ -1,0 +1,77 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens. light-dark() picks a value from the active color-scheme, so each
+ * colour is defined once. "System" follows the device; data-theme overrides it.
+ */
+:root {
+  color-scheme: light dark;
+
+  --canvas: light-dark(#f6f7f8, #121417);
+  --surface: light-dark(#ffffff, #1a1d21);
+  --line: light-dark(#dcdfe3, #2e333a);
+  --line-strong: light-dark(#7d848e, #7b838f);
+  --ink: light-dark(#1a1d21, #e8eaed);
+  --ink-muted: light-dark(#565d67, #a3abb6);
+
+  --accent: light-dark(#1d4f9e, #8ab4f8);
+  --accent-hover: light-dark(#173f80, #a9c8fa);
+  --accent-soft: light-dark(#e8eef8, #1e2b40);
+  --on-accent: light-dark(#ffffff, #0f1c30);
+
+  --success: light-dark(#1b6b3a, #7fd19b);
+  --success-soft: light-dark(#e5f4ea, #17301f);
+  --warning: light-dark(#8a4b00, #f0b866);
+  --warning-soft: light-dark(#fdf1dd, #38290f);
+  --danger: light-dark(#ad1f2d, #f5979f);
+  --danger-soft: light-dark(#fcebec, #3d1a1e);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: var(--font-public-sans), system-ui, sans-serif;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+}
+
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
+
+  /* Cairo has its own matching Latin letters for names inside Arabic text. */
+  html[lang='ar'] body {
+    font-family: var(--font-cairo), system-ui, sans-serif;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
