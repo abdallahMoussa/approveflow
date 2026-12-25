@@ -16,6 +16,10 @@ const config: CodegenConfig = {
           LineItem: '@/domain/types#LineItem as LineItemModel',
           ActivityEvent: '@/domain/types#ActivityEvent as ActivityEventModel',
           PurchaseRequest: '@/domain/types#PurchaseRequest as PurchaseRequestModel',
+          Dashboard: '@/domain/dashboard#Dashboard as DashboardModel',
+          RecentActivity: '@/domain/dashboard#RecentActivity as RecentActivityModel',
+          DepartmentSpending:
+            '@/domain/spending#DepartmentSpending as DepartmentSpendingModel',
           ApprovalStep: '@/domain/approval#ApprovalStep as ApprovalStepModel',
           ApprovalProgressStep:
             '@/domain/approval-progress#ApprovalProgressStep as ApprovalProgressStepModel',

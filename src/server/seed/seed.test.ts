@@ -1,4 +1,3 @@
-/** @jest-environment node */
 import { DEPARTMENTS, DEMO_USERS, USERS } from './directory'
 import { buildSeedRequests } from './requests'
 import { getAllowedActions } from '@/domain/permissions'

@@ -35,6 +35,7 @@ describe('submitSchema', () => {
       'supplier',
       'title',
     ])
+    expect(errors).toHaveLength(5)
     expect(new Set(errors.map(({ code }) => code))).toEqual(new Set(['REQUIRED']))
   })
 
@@ -51,6 +52,11 @@ describe('submitSchema', () => {
     [
       { items: [{ name: 'A', quantity: 1.5, unitPriceCents: 1 }] },
       'items[0].quantity',
+      'INVALID',
+    ],
+    [
+      { items: [{ name: 'A', quantity: 1, unitPriceCents: NaN }] },
+      'items[0].unitPriceCents',
       'INVALID',
     ],
     [{ items: Array(21).fill(valid.items[0]) }, 'items', 'TOO_MANY_ITEMS'],

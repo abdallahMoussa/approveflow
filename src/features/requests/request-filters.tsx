@@ -7,6 +7,7 @@ import { hasFilters, parseSort, sortKey, type ListParams } from './list-params'
 import { DepartmentsQuery } from './queries'
 import { SearchField } from './search-field'
 import { Button } from '@/components/ui/button'
+import { DateField } from '@/components/ui/date-field'
 import { FIELD_STYLES, LABEL_STYLES } from '@/components/ui/field-styles'
 import { SORT_FIELDS } from '@/domain/request-query'
 import { REQUEST_STATUSES } from '@/domain/types'
@@ -139,38 +140,5 @@ export function RequestFilters({
         </Button>
       )}
     </section>
-  )
-}
-
-function DateField({
-  id,
-  label,
-  value,
-  min,
-  max,
-  onChange,
-}: {
-  id: string
-  label: string
-  value: string
-  min?: string
-  max?: string
-  onChange: (value: string) => void
-}) {
-  return (
-    <div>
-      <label htmlFor={id} className={LABEL_STYLES}>
-        {label}
-      </label>
-      <input
-        id={id}
-        type="date"
-        value={value}
-        min={min}
-        max={max}
-        onChange={(event) => onChange(event.target.value)}
-        className={FIELD_STYLES}
-      />
-    </div>
   )
 }

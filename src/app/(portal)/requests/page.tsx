@@ -1,4 +1,7 @@
+import { Plus } from 'lucide-react'
 import type { Metadata } from 'next'
+import Link from 'next/link'
+import { buttonStyles } from '@/components/ui/button'
 import { RequestList } from '@/features/requests/request-list'
 import { getI18n } from '@/i18n/server'
 import { requireCurrentUser } from '@/server/session'
@@ -13,7 +16,13 @@ export default async function RequestsPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">{messages.requestList.title}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-2xl font-semibold">{messages.requestList.title}</h1>
+        <Link href="/requests/new" className={buttonStyles('primary')}>
+          <Plus aria-hidden className="size-4" />
+          {messages.requestForm.newTitle}
+        </Link>
+      </div>
       <RequestList />
     </>
   )

@@ -25,6 +25,8 @@
   --warning-soft: light-dark(#fdf1dd, #38290f);
   --danger: light-dark(#ad1f2d, #f5979f);
   --danger-soft: light-dark(#fcebec, #3d1a1e);
+
+  --chart: light-dark(#1d4f9e, #5b8fe0);
 }
 
 :root[data-theme='light'] {

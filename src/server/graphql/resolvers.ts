@@ -3,6 +3,7 @@ import { apiError, withApiErrors } from './errors'
 import type { Resolvers } from './resolver-types'
 import { getApprovalRoute } from '@/domain/approval'
 import { getApprovalProgress } from '@/domain/approval-progress'
+import { buildDashboard } from '@/domain/dashboard'
 import { canView, getAllowedActions } from '@/domain/permissions'
 import {
   addComment,
@@ -17,6 +18,7 @@ import {
 } from '@/domain/request-actions'
 import { filterRequests, paginate, sortRequests } from '@/domain/request-query'
 import { draftSchema, findFieldErrors, submitSchema } from '@/domain/request-schema'
+import { findApproved, summarizeSpending } from '@/domain/spending'
 import { lineTotalCents, requestTotalCents } from '@/domain/totals'
 import type { PurchaseRequest, RequestContent, User } from '@/domain/types'
 import { localize } from '@/i18n/locales'
@@ -89,6 +91,14 @@ export const resolvers: Resolvers = {
       const user = requireUser(context)
       return withApiErrors(() => getApprovalRoute(user, totalCents, USERS))
     },
+    dashboard: (_, __, context) => {
+      const user = requireUser(context)
+      return buildDashboard(user, context.store.all(), USERS, context.now)
+    },
+    spendingReport: (_, { period }, context) => {
+      if (requireUser(context).role !== 'admin') throw apiError('FORBIDDEN')
+      return summarizeSpending(findApproved(context.store.all(), period ?? {}))
+    },
   },
 
   Mutation: {
@@ -155,6 +165,10 @@ export const resolvers: Resolvers = {
       context.store.reset()
       return true
     },
+  },
+
+  DepartmentSpending: {
+    department: ({ departmentId }) => getDepartment(departmentId),
   },
 
   Department: {

@@ -1,4 +1,3 @@
-/** @jest-environment node */
 import { readSignedValue, signValue } from './signed-value'
 
 const SECRET = 'a-test-secret-that-is-long-enough-to-use'

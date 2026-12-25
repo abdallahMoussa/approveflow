@@ -11,7 +11,7 @@ export function AppHeader({ name, role }: { name: string; role: Role }) {
         <Link href="/dashboard" className="flex min-h-11 items-center rounded-sm">
           <Logo />
         </Link>
-        <MainNav />
+        <MainNav role={role} />
         <div className="ms-auto">
           <RoleMenu name={name} role={role} />
         </div>

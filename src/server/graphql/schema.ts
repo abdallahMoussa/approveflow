@@ -145,6 +145,55 @@ export const typeDefs = /* GraphQL */ `
     totalCount: Int!
   }
 
+  type MonthlySpending {
+    "YYYY-MM."
+    month: String!
+    count: Int!
+    "Sums are Float, because they can be larger than a 32-bit integer."
+    totalCents: Float!
+  }
+
+  type DepartmentSpending {
+    department: Department!
+    count: Int!
+    totalCents: Float!
+  }
+
+  type RecentActivity {
+    event: ActivityEvent!
+    request: PurchaseRequest!
+  }
+
+  "A summary of the requests that the current user may see."
+  type Dashboard {
+    waitingForMeCount: Int!
+    "The oldest first, up to five."
+    waitingForMe: [PurchaseRequest!]!
+    pendingCount: Int!
+    changesRequestedCount: Int!
+    draftCount: Int!
+    approvedThisMonthCents: Float!
+    averageApprovalHours: Float
+    recentActivity: [RecentActivity!]!
+    "The last 12 months, including months without spending."
+    spendingByMonth: [MonthlySpending!]!
+  }
+
+  "Approved requests of all departments. Admins only."
+  type SpendingReport {
+    totalCents: Float!
+    count: Int!
+    averageApprovalHours: Float
+    byDepartment: [DepartmentSpending!]!
+    byMonth: [MonthlySpending!]!
+  }
+
+  "Calendar dates of the final approval, YYYY-MM-DD. Both ends are included."
+  input ReportPeriod {
+    from: String
+    to: String
+  }
+
   input RequestFilter {
     search: String
     statuses: [RequestStatus!]
@@ -190,6 +239,8 @@ export const typeDefs = /* GraphQL */ `
     request(id: ID!): PurchaseRequest
     "Who would approve a new request of the current user with this total."
     approvalPreview(totalCents: Int!): [ApprovalStep!]!
+    dashboard: Dashboard!
+    spendingReport(period: ReportPeriod): SpendingReport!
   }
 
   type Mutation {

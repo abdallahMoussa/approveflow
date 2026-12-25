@@ -1,5 +1,7 @@
 import type { GraphQLResolveInfo } from 'graphql';
 import type { User as UserModel, Department as DepartmentModel, LineItem as LineItemModel, ActivityEvent as ActivityEventModel, PurchaseRequest as PurchaseRequestModel } from '@/domain/types';
+import type { Dashboard as DashboardModel, RecentActivity as RecentActivityModel } from '@/domain/dashboard';
+import type { DepartmentSpending as DepartmentSpendingModel } from '@/domain/spending';
 import type { ApprovalStep as ApprovalStepModel } from '@/domain/approval';
 import type { ApprovalProgressStep as ApprovalProgressStepModel } from '@/domain/approval-progress';
 import type { GraphQLContext } from './context';
@@ -65,10 +67,33 @@ export type ApproverReason =
   | 'no_manager'
   | 'no_manager_available';
 
+/** A summary of the requests that the current user may see. */
+export type Dashboard = {
+  __typename?: 'Dashboard';
+  approvedThisMonthCents: Scalars['Float']['output'];
+  averageApprovalHours?: Maybe<Scalars['Float']['output']>;
+  changesRequestedCount: Scalars['Int']['output'];
+  draftCount: Scalars['Int']['output'];
+  pendingCount: Scalars['Int']['output'];
+  recentActivity: Array<RecentActivity>;
+  /** The last 12 months, including months without spending. */
+  spendingByMonth: Array<MonthlySpending>;
+  /** The oldest first, up to five. */
+  waitingForMe: Array<PurchaseRequest>;
+  waitingForMeCount: Scalars['Int']['output'];
+};
+
 export type Department = {
   __typename?: 'Department';
   id: Scalars['ID']['output'];
   name: Scalars['String']['output'];
+};
+
+export type DepartmentSpending = {
+  __typename?: 'DepartmentSpending';
+  count: Scalars['Int']['output'];
+  department: Department;
+  totalCents: Scalars['Float']['output'];
 };
 
 export type LineItem = {
@@ -83,6 +108,15 @@ export type LineItemInput = {
   name: Scalars['String']['input'];
   quantity: Scalars['Int']['input'];
   unitPriceCents: Scalars['Int']['input'];
+};
+
+export type MonthlySpending = {
+  __typename?: 'MonthlySpending';
+  count: Scalars['Int']['output'];
+  /** YYYY-MM. */
+  month: Scalars['String']['output'];
+  /** Sums are Float, because they can be larger than a 32-bit integer. */
+  totalCents: Scalars['Float']['output'];
 };
 
 export type Mutation = {
@@ -166,12 +200,14 @@ export type Query = {
   __typename?: 'Query';
   /** Who would approve a new request of the current user with this total. */
   approvalPreview: Array<ApprovalStep>;
+  dashboard: Dashboard;
   departments: Array<Department>;
   me: User;
   /** Null when the request does not exist or the current user may not see it. */
   request?: Maybe<PurchaseRequest>;
   /** Only the requests that the current user may see. */
   requests: RequestPage;
+  spendingReport: SpendingReport;
 };
 
 
@@ -190,6 +226,23 @@ export type QueryRequestsArgs = {
   page?: InputMaybe<Scalars['Int']['input']>;
   pageSize?: InputMaybe<Scalars['Int']['input']>;
   sort?: InputMaybe<RequestSort>;
+};
+
+
+export type QuerySpendingReportArgs = {
+  period?: InputMaybe<ReportPeriod>;
+};
+
+export type RecentActivity = {
+  __typename?: 'RecentActivity';
+  event: ActivityEvent;
+  request: PurchaseRequest;
+};
+
+/** Calendar dates of the final approval, YYYY-MM-DD. Both ends are included. */
+export type ReportPeriod = {
+  from?: InputMaybe<Scalars['String']['input']>;
+  to?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type RequestAction =
@@ -257,6 +310,16 @@ export type Role =
 export type SortDirection =
   | 'asc'
   | 'desc';
+
+/** Approved requests of all departments. Admins only. */
+export type SpendingReport = {
+  __typename?: 'SpendingReport';
+  averageApprovalHours?: Maybe<Scalars['Float']['output']>;
+  byDepartment: Array<DepartmentSpending>;
+  byMonth: Array<MonthlySpending>;
+  count: Scalars['Int']['output'];
+  totalCents: Scalars['Float']['output'];
+};
 
 export type StepState =
   | 'approved'
@@ -355,14 +418,20 @@ export type ResolversTypes = {
   ApprovalStep: ResolverTypeWrapper<ApprovalStepModel>;
   ApproverReason: ApproverReason;
   Boolean: ResolverTypeWrapper<Scalars['Boolean']['output']>;
+  Dashboard: ResolverTypeWrapper<DashboardModel>;
   Department: ResolverTypeWrapper<DepartmentModel>;
+  DepartmentSpending: ResolverTypeWrapper<DepartmentSpendingModel>;
+  Float: ResolverTypeWrapper<Scalars['Float']['output']>;
   ID: ResolverTypeWrapper<Scalars['ID']['output']>;
   Int: ResolverTypeWrapper<Scalars['Int']['output']>;
   LineItem: ResolverTypeWrapper<LineItemModel>;
   LineItemInput: LineItemInput;
+  MonthlySpending: ResolverTypeWrapper<MonthlySpending>;
   Mutation: ResolverTypeWrapper<Record<PropertyKey, never>>;
   PurchaseRequest: ResolverTypeWrapper<PurchaseRequestModel>;
   Query: ResolverTypeWrapper<Record<PropertyKey, never>>;
+  RecentActivity: ResolverTypeWrapper<RecentActivityModel>;
+  ReportPeriod: ReportPeriod;
   RequestAction: RequestAction;
   RequestFilter: RequestFilter;
   RequestInput: RequestInput;
@@ -372,6 +441,7 @@ export type ResolversTypes = {
   RequestStatus: RequestStatus;
   Role: Role;
   SortDirection: SortDirection;
+  SpendingReport: ResolverTypeWrapper<Omit<SpendingReport, 'byDepartment'> & { byDepartment: Array<ResolversTypes['DepartmentSpending']> }>;
   StepState: StepState;
   String: ResolverTypeWrapper<Scalars['String']['output']>;
   User: ResolverTypeWrapper<UserModel>;
@@ -383,18 +453,25 @@ export type ResolversParentTypes = {
   ApprovalProgressStep: ApprovalProgressStepModel;
   ApprovalStep: ApprovalStepModel;
   Boolean: Scalars['Boolean']['output'];
+  Dashboard: DashboardModel;
   Department: DepartmentModel;
+  DepartmentSpending: DepartmentSpendingModel;
+  Float: Scalars['Float']['output'];
   ID: Scalars['ID']['output'];
   Int: Scalars['Int']['output'];
   LineItem: LineItemModel;
   LineItemInput: LineItemInput;
+  MonthlySpending: MonthlySpending;
   Mutation: Record<PropertyKey, never>;
   PurchaseRequest: PurchaseRequestModel;
   Query: Record<PropertyKey, never>;
+  RecentActivity: RecentActivityModel;
+  ReportPeriod: ReportPeriod;
   RequestFilter: RequestFilter;
   RequestInput: RequestInput;
   RequestPage: Omit<RequestPage, 'items'> & { items: Array<ResolversParentTypes['PurchaseRequest']> };
   RequestSort: RequestSort;
+  SpendingReport: Omit<SpendingReport, 'byDepartment'> & { byDepartment: Array<ResolversParentTypes['DepartmentSpending']> };
   String: Scalars['String']['output'];
   User: UserModel;
 };
@@ -420,9 +497,27 @@ export type ApprovalStepResolvers<ContextType = GraphQLContext, ParentType exten
   stage?: Resolver<ResolversTypes['ApprovalStage'], ParentType, ContextType>;
 };
 
+export type DashboardResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Dashboard'] = ResolversParentTypes['Dashboard']> = {
+  approvedThisMonthCents?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
+  averageApprovalHours?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  changesRequestedCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  draftCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  pendingCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  recentActivity?: Resolver<Array<ResolversTypes['RecentActivity']>, ParentType, ContextType>;
+  spendingByMonth?: Resolver<Array<ResolversTypes['MonthlySpending']>, ParentType, ContextType>;
+  waitingForMe?: Resolver<Array<ResolversTypes['PurchaseRequest']>, ParentType, ContextType>;
+  waitingForMeCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+};
+
 export type DepartmentResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Department'] = ResolversParentTypes['Department']> = {
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+};
+
+export type DepartmentSpendingResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['DepartmentSpending'] = ResolversParentTypes['DepartmentSpending']> = {
+  count?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  department?: Resolver<ResolversTypes['Department'], ParentType, ContextType>;
+  totalCents?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
 };
 
 export type LineItemResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['LineItem'] = ResolversParentTypes['LineItem']> = {
@@ -430,6 +525,12 @@ export type LineItemResolvers<ContextType = GraphQLContext, ParentType extends R
   quantity?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   totalCents?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   unitPriceCents?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+};
+
+export type MonthlySpendingResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['MonthlySpending'] = ResolversParentTypes['MonthlySpending']> = {
+  count?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  month?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  totalCents?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
 };
 
 export type MutationResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = {
@@ -465,10 +566,17 @@ export type PurchaseRequestResolvers<ContextType = GraphQLContext, ParentType ex
 
 export type QueryResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']> = {
   approvalPreview?: Resolver<Array<ResolversTypes['ApprovalStep']>, ParentType, ContextType, RequireFields<QueryApprovalPreviewArgs, 'totalCents'>>;
+  dashboard?: Resolver<ResolversTypes['Dashboard'], ParentType, ContextType>;
   departments?: Resolver<Array<ResolversTypes['Department']>, ParentType, ContextType>;
   me?: Resolver<ResolversTypes['User'], ParentType, ContextType>;
   request?: Resolver<Maybe<ResolversTypes['PurchaseRequest']>, ParentType, ContextType, RequireFields<QueryRequestArgs, 'id'>>;
   requests?: Resolver<ResolversTypes['RequestPage'], ParentType, ContextType, RequireFields<QueryRequestsArgs, 'page' | 'pageSize'>>;
+  spendingReport?: Resolver<ResolversTypes['SpendingReport'], ParentType, ContextType, Partial<QuerySpendingReportArgs>>;
+};
+
+export type RecentActivityResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['RecentActivity'] = ResolversParentTypes['RecentActivity']> = {
+  event?: Resolver<ResolversTypes['ActivityEvent'], ParentType, ContextType>;
+  request?: Resolver<ResolversTypes['PurchaseRequest'], ParentType, ContextType>;
 };
 
 export type RequestPageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['RequestPage'] = ResolversParentTypes['RequestPage']> = {
@@ -476,6 +584,14 @@ export type RequestPageResolvers<ContextType = GraphQLContext, ParentType extend
   page?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   pageCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   totalCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+};
+
+export type SpendingReportResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['SpendingReport'] = ResolversParentTypes['SpendingReport']> = {
+  averageApprovalHours?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  byDepartment?: Resolver<Array<ResolversTypes['DepartmentSpending']>, ParentType, ContextType>;
+  byMonth?: Resolver<Array<ResolversTypes['MonthlySpending']>, ParentType, ContextType>;
+  count?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  totalCents?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
 };
 
 export type UserResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['User'] = ResolversParentTypes['User']> = {
@@ -491,12 +607,17 @@ export type Resolvers<ContextType = GraphQLContext> = {
   ActivityEvent?: ActivityEventResolvers<ContextType>;
   ApprovalProgressStep?: ApprovalProgressStepResolvers<ContextType>;
   ApprovalStep?: ApprovalStepResolvers<ContextType>;
+  Dashboard?: DashboardResolvers<ContextType>;
   Department?: DepartmentResolvers<ContextType>;
+  DepartmentSpending?: DepartmentSpendingResolvers<ContextType>;
   LineItem?: LineItemResolvers<ContextType>;
+  MonthlySpending?: MonthlySpendingResolvers<ContextType>;
   Mutation?: MutationResolvers<ContextType>;
   PurchaseRequest?: PurchaseRequestResolvers<ContextType>;
   Query?: QueryResolvers<ContextType>;
+  RecentActivity?: RecentActivityResolvers<ContextType>;
   RequestPage?: RequestPageResolvers<ContextType>;
+  SpendingReport?: SpendingReportResolvers<ContextType>;
   User?: UserResolvers<ContextType>;
 };
 

@@ -52,13 +52,11 @@ const itemList = <T extends Schema>(item: T) =>
   array(item)
     .required()
     .max(LIMITS.items, code('TOO_MANY_ITEMS'))
-    .test(
-      'total',
-      code('TOTAL_TOO_HIGH'),
-      (items) =>
-        requestTotalCents(items as Parameters<typeof requestTotalCents>[0]) <=
-        LIMITS.totalCents,
-    )
+    .test('total', code('TOTAL_TOO_HIGH'), (items) => {
+      const total = requestTotalCents(items as Parameters<typeof requestTotalCents>[0])
+      // The total of an unreadable number is NaN. That item already has its own error.
+      return !(total > LIMITS.totalCents)
+    })
 
 /** A draft may be incomplete, but it needs a title so it can be found in the list. */
 export const draftSchema = object({
@@ -85,7 +83,7 @@ export function submitSchema(today: string) {
   return draftSchema.shape({
     neededBy: neededBy
       .required(code('REQUIRED'))
-      .test('future', code('DATE_IN_PAST'), (value) => value >= today),
+      .test('future', code('DATE_IN_PAST'), (value) => !value || value >= today),
     reason: requiredText(LIMITS.reason),
     items: itemList(
       object({

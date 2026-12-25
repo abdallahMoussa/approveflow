@@ -1,10 +1,11 @@
 'use client'
 
 import { useApolloClient } from '@apollo/client/react'
+import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { NoteField } from './note-field'
 import { runAction, type StatusAction } from './run-action'
-import { Button } from '@/components/ui/button'
+import { Button, buttonStyles } from '@/components/ui/button'
 import type { RequestDetailsFragment } from '@/graphql/generated/graphql'
 import { getErrorText } from '@/graphql/errors'
 import { useI18n } from '@/i18n/provider'
@@ -80,6 +81,14 @@ export function RequestActions({ request }: { request: RequestDetailsFragment })
 
       {activeForm === null && available.length > 0 && (
         <div className="mt-4 flex flex-col gap-2">
+          {request.allowedActions.includes('edit') && (
+            <Link
+              href={`/requests/${request.id}/edit`}
+              className={buttonStyles('secondary')}
+            >
+              {text.edit}
+            </Link>
+          )}
           {available.map((action) => (
             <Button
               key={action}

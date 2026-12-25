@@ -1,4 +1,3 @@
-/** @jest-environment node */
 import { randomBytes } from 'node:crypto'
 import { createRequestStore } from './request-store'
 import { buildSeedRequests } from './seed/requests'

@@ -1,4 +1,3 @@
-/** @jest-environment node */
 import { graphql } from 'graphql'
 import { createSchema } from 'graphql-yoga'
 import type { GraphQLContext } from './context'
@@ -213,6 +212,20 @@ describe('changing requests', () => {
       input: { ...input, departmentId: 'secret' },
     })
     expect(code).toBe('VALIDATION_FAILED')
+  })
+})
+
+describe('spending report', () => {
+  const source = '{ spendingReport { count totalCents } }'
+
+  it('is for admins only', async () => {
+    const call = visitor()
+    expect((await call('user-maya', source)).code).toBe('FORBIDDEN')
+    expect((await call('user-tomas', source)).code).toBe('FORBIDDEN')
+    const approvedCount = seed.filter(({ status }) => status === 'approved').length
+    expect((await call('user-ines', source)).data).toMatchObject({
+      spendingReport: { count: approvedCount },
+    })
   })
 })
 
