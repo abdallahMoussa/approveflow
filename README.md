@@ -5,7 +5,7 @@ people approve it, and everyone can see where the request stands and why.
 
 **This is a personal demo project. All people, suppliers and amounts are fictional.**
 
-- Live demo: _add the link here after the first deployment_
+- Live demo: https://approveflow-three.vercel.app
 - Languages: English and Arabic, with a full right-to-left layout
 
 | Dashboard                                           | Request                                                   |
